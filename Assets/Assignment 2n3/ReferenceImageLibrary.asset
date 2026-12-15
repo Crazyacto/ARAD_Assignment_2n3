@@ -18,12 +18,12 @@ MonoBehaviour:
     m_Storage: []
   m_Images:
   - m_SerializedGuid:
-      m_GuidLow: 5437142137507908948
-      m_GuidHigh: 3702979671828072070
+      m_GuidLow: 4707743661874597377
+      m_GuidHigh: 7607083200176145566
     m_SerializedTextureGuid:
-      m_GuidLow: 17322112942450852045
-      m_GuidHigh: 898775163088944120
-    m_Size: {x: 0.05, y: 0.04880435}
+      m_GuidLow: 6454940602359049622
+      m_GuidHigh: 3758765035720400058
+    m_Size: {x: 0.05, y: 0.05}
     m_SpecifySize: 1
-    m_Name: Marker1
+    m_Name: Marker2
     m_Texture: {fileID: 0}

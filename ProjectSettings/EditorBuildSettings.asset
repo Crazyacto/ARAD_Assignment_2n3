@@ -6,8 +6,11 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Assignment 2n3/Scenes/SampleScene.unity
-    guid: 4755b35b590504809a7525fd2109c2e2
+    path: Assets/Assignment 2n3/Scenes/VuforiaScene1.unity
+    guid: 9136e2ce59b80de40ae82e3843914e2b
+  - enabled: 0
+    path: Assets/Assignment 2n3/Scenes/ARCoreScene1.unity
+    guid: 8c60aeb90254eab4b86b49cffe0852a1
   m_configObjects:
     UnityEditor.XR.ARCore.ARCoreSettings: {fileID: 11400000, guid: 6ee72d15cf39dd748a13eac57397b9af, type: 2}
     UnityEditor.XR.ARKit.ARKitSettings: {fileID: 11400000, guid: 0465d33c6aee55f44b0237db8b0e0259, type: 2}
