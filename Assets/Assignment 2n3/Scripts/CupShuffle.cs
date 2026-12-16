@@ -5,7 +5,7 @@ using UnityEngine.XR.Management;
 
 public class CupShuffle : MonoBehaviour
 {
-    [SerializeField] public ARSession arSession;
+    public ARSession arSession;
 
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created

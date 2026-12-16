@@ -1,49 +1,73 @@
+using NUnit.Framework;
+using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using UnityEngine.XR.Management;
-using Vuforia;
+using UnityEngine.XR.ARFoundation;
+using UnityEngine.XR.ARSubsystems;
 
+[Serializable]
+public struct MarkerSceneGrouping
+{
+    public string ArMarkerName;
+    public string sceneName;
+}
+
+//Note: put name of scene inside the 
 public class ScanDetection : MonoBehaviour
 {
-    private bool debounce = true;
-    
-    void Awake()
+    public ARTrackedImageManager mtrackedImageManager;
+    public List<MarkerSceneGrouping> mMarkerSceneGrouping = new List<MarkerSceneGrouping>();
+
+    private bool hasTriggered = false;
+
+    private void OnEnable()
     {
-        Debug.Log("ARCore Status: " + XRGeneralSettings.Instance.Manager.activeLoader);
+        if (mtrackedImageManager != null) mtrackedImageManager.trackablesChanged.AddListener(OnTrackablesChanged);
     }
-    
-    void Start()
+
+    private void OnDisable()
     {
-        debounce = true;
+        if (mtrackedImageManager != null) mtrackedImageManager.trackablesChanged.RemoveListener(OnTrackablesChanged);
     }
-    
-    public void LockedOn()
+
+    private void OnTrackablesChanged(ARTrackablesChangedEventArgs<ARTrackedImage> eventArgs)
     {
-        if (debounce)
+        if (hasTriggered) return;
+
+        foreach (var trackedImage in eventArgs.added)
         {
-            debounce = false;
-            StartCoroutine(StopVuforia());
-            return;
+            if (TryChangeScene(trackedImage)) return;
+        }
+
+        foreach (var trackedImage in eventArgs.updated)
+        {
+            if (TryChangeScene(trackedImage)) return;
         }
     }
 
-    public void LockedOff()
+    private bool TryChangeScene(ARTrackedImage trackedImage)
     {
-        Debug.Log("Goodbye!");
-    }
-
-    private IEnumerator StopVuforia()
-    {
-        yield return null;
-
-        //shut down vuforia to release the camera
-        if (VuforiaApplication.Instance.IsInitialized)
+        //only continue if ARCore has a solid lock on the marker
+        if (trackedImage.trackingState != TrackingState.Tracking)
         {
-            VuforiaApplication.Instance.Deinit();
+            Debug.Log("Image not tracking properly");
+            return false;
         }
-        
-        Debug.Log("Changing Scene!");
-        SceneManager.LoadScene("CupShuffle");
+
+        string detectedName = trackedImage.referenceImage.name;
+        foreach (var grouping in mMarkerSceneGrouping)
+        {
+            if (string.Equals(grouping.ArMarkerName, detectedName))
+            {
+                hasTriggered = true;
+                Debug.Log("Change Scene");
+                SceneManager.LoadScene(grouping.sceneName);
+                return true;
+            }
+        }
+
+        return false;
     }
 }

@@ -25,5 +25,5 @@ MonoBehaviour:
       m_GuidHigh: 3758765035720400058
     m_Size: {x: 0.05, y: 0.05}
     m_SpecifySize: 1
-    m_Name: Marker2
+    m_Name: CupShuffleMarker
     m_Texture: {fileID: 0}
