@@ -1,6 +1,4 @@
-using NUnit.Framework;
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -8,13 +6,12 @@ using UnityEngine.XR.ARFoundation;
 using UnityEngine.XR.ARSubsystems;
 
 [Serializable]
-public struct MarkerSceneGrouping
+public struct MarkerSceneGrouping //custom struct to link Ar markers to the scene
 {
     public string ArMarkerName;
     public string sceneName;
 }
 
-//Note: put name of scene inside the 
 public class ScanDetection : MonoBehaviour
 {
     public ARTrackedImageManager mtrackedImageManager;
@@ -22,14 +19,14 @@ public class ScanDetection : MonoBehaviour
 
     private bool hasTriggered = false;
 
+    //set up events
     private void OnEnable()
     {
         if (mtrackedImageManager != null) mtrackedImageManager.trackablesChanged.AddListener(OnTrackablesChanged);
     }
-
-    private void OnDisable()
+    private void OnDisable() //remove event once no longer on this scene
     {
-        if (mtrackedImageManager != null) mtrackedImageManager.trackablesChanged.RemoveListener(OnTrackablesChanged);
+        if (mtrackedImageManager != null) mtrackedImageManager.trackablesChanged.RemoveListener(OnTrackablesChanged); 
     }
 
     private void OnTrackablesChanged(ARTrackablesChangedEventArgs<ARTrackedImage> eventArgs)
@@ -40,8 +37,7 @@ public class ScanDetection : MonoBehaviour
         {
             if (TryChangeScene(trackedImage)) return;
         }
-
-        foreach (var trackedImage in eventArgs.updated)
+        foreach (var trackedImage in eventArgs.updated)//run when updated in case tracking state changes
         {
             if (TryChangeScene(trackedImage)) return;
         }
@@ -49,7 +45,7 @@ public class ScanDetection : MonoBehaviour
 
     private bool TryChangeScene(ARTrackedImage trackedImage)
     {
-        //only continue if ARCore has a solid lock on the marker
+        //only continue if ARCore has a proper lock on the marker
         if (trackedImage.trackingState != TrackingState.Tracking)
         {
             Debug.Log("Image not tracking properly");
@@ -63,6 +59,11 @@ public class ScanDetection : MonoBehaviour
             {
                 hasTriggered = true;
                 Debug.Log("Change Scene");
+
+                //clear marker tracking state
+                var arSession = FindAnyObjectByType<ARSession>();
+                if (arSession != null) arSession.Reset();
+
                 SceneManager.LoadScene(grouping.sceneName);
                 return true;
             }
